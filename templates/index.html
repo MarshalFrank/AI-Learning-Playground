@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Learning Playground</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 AI Learning Playground</h1>
+        <form method="POST" onsubmit="return validateForm()">
+            <label>Study Hours:</label>
+            <input type="range" min="0" max="24" value="0" name="study" id="study" oninput="updateSleep()">
+            <span id="studyValue">0</span> hrs
+
+            <br><br>
+
+            <label>Practice Hours:</label>
+            <input type="range" min="0" max="24" value="0" name="practice" id="practice" oninput="updateSleep()">
+            <span id="practiceValue">0</span> hrs
+
+            <br><br>
+        
+            <label>Focus Level:</label>
+            <div class="focus-container">
+                <span class="focus-label-left">Little Focus</span>
+                <input type="range" min="1" max="10" value="5" name="focus" id="focus" oninput="updateFocus()">
+                <span class="focus-label-right">High Focus</span>
+            </div>
+            <p>Focus Level: <strong><span id="focusValue">5</span></strong></p>
+            
+            <label>Sleep & Miscellaneous Hours:</label>
+            <input type="range" min="0" max="24" value="24" id="sleep" disabled>
+            <span id="sleepValue">24</span> hrs
+
+            <br><br>
+
+            <p><strong>Total Hours: 24 / 24</strong></p>
+
+            <label>Do YOU think this student will pass?</label><br>
+            <select name="guess" required>
+                <option value="pass">Yes</option>
+                <option value="fail">No</option>
+            </select><br><br>
+        
+            <button type="submit">Reveal AI Prediction</button>
+        </form>
+        
+        <h3 class="score">Your Score: {{ score }}</h3>
+        
+        <a href="/reset" style="font-size:12px;">Reset Score</a>
+
+        {% if prediction %}
+        <div class="result {% if 'Likely' in prediction %}pass{% else %}fail{% endif %}">
+        <h2>{{ prediction }}</h2>
+        <p>{{ explanation }}</p>
+
+        {% if confidence %}
+        <div class="confidence-container">
+            <p>Confidence: {{ confidence }}%</p>
+            <div class="progress-bar">
+                <div class="progress" style="width: {{ confidence }}%;"></div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function updateSleep() {
+            let study = parseInt(document.getElementById("study").value);
+            let practice = parseInt(document.getElementById("practice").value);
+
+            // Prevent exceeding 24
+            if (study + practice > 24) {
+                practice = 24 - study;
+                document.getElementById("practice").value = practice;
+            }
+
+            let sleep = 24 - (study + practice);
+
+            document.getElementById("studyValue").innerText = study;
+            document.getElementById("practiceValue").innerText = practice;
+            document.getElementById("sleepValue").innerText = sleep;
+
+            document.getElementById("sleep").value = sleep;
+            updateSliderFill("study", 24);
+            updateSliderFill("practice", 24);
+        }
+
+        function updateFocus() {
+            let focus = document.getElementById("focus").value;
+            document.getElementById("focusValue").innerText = focus;
+            updateSliderFill("focus", 10);
+        }
+
+        function validateForm() {
+            let total = parseInt(document.getElementById("totalHours").innerText);
+            if (total !== 24) {
+                alert("Total hours must equal 24 before submitting.");
+                return false;
+            }
+            return true;
+        }
+
+        function updateSliderFill(id, max) {
+            let slider = document.getElementById(id);
+            let value = slider.value;
+            let percentage = (value / max) * 100;
+            
+            let color = "#4e73df";  // default blue
+
+            if (id === "focus") {
+                color = "#f6c23e";  // orange for focus
+            }
+
+            slider.style.background = `linear-gradient(to right, ${color} ${percentage}%, #ddd ${percentage}%)`;
+        }
+    </script>
+</body>
+</html>
